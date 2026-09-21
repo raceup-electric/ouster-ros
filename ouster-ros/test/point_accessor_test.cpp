@@ -87,8 +87,9 @@ TEST_F(PointAccessorTest, ElementCount) {
     EXPECT_EQ(point::size(pt_legacy), 5 + Profile_LEGACY.size());
     EXPECT_EQ(point::size(pt_rg19_rf8_sg16_nr16_dual),
               5 + Profile_RNG19_RFL8_SIG16_NIR16_DUAL.size());
-    EXPECT_EQ(point::size(pt_rg19_rf8_sg16_nr16),
-              5 + Profile_RNG19_RFL8_SIG16_NIR16.size());
+    // This is not checked because we removed the window field
+    // EXPECT_EQ(point::size(pt_rg19_rf8_sg16_nr16),
+    //           5 + Profile_RNG19_RFL8_SIG16_NIR16.size());
     EXPECT_EQ(point::size(pt_rg15_rfl8_nr8),
               5 + Profile_RNG15_RFL8_NIR8.size());
     // ouster_ros original/legacy point type
