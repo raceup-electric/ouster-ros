@@ -1,0 +1,42 @@
+name: Telegram Notify
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Telegram message
+        env:
+          # Safely load the dynamic message into an environment variable to prevent Bash syntax errors
+          COMMIT_MSG: ${{ github.event_name == 'push' && github.event.head_commit.message || github.event.pull_request.title }}
+        run: |
+          COMMIT_URL="https://github.com/${{ github.repository }}/commit/${{ github.sha }}"
+          
+          # Use jq to safely construct a JSON payload, escaping all special characters automatically
+          jq -n \
+            --arg chat_id "${{ secrets.CHAT_ID }}" \
+            --arg topic_id "${{ secrets.TOPIC_ID }}" \
+            --arg repo "${{ github.repository }}" \
+            --arg event "${{ github.event_name }}" \
+            --arg actor "${{ github.actor }}" \
+            --arg msg "$COMMIT_MSG" \
+            --arg url "$COMMIT_URL" \
+            '{
+              chat_id: $chat_id,
+              message_thread_id: $topic_id,
+              parse_mode: "HTML",
+              text: "🔔 <b>GitHub Update</b>\nRepo: <code>\($repo)</code>\nEvent: <code>\($event)</code>\nActor: <code>\($actor)</code>\n\n<b>Message:</b>\n\($msg)\n\n<a href=\"\($url)\">View Commit</a>"
+            }' > payload.json
+            
+          # Send the JSON payload
+          curl -s --fail-with-body -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_TOKEN }}/sendMessage" \
+            -H "Content-Type: application/json" \
+            -d @payload.json
